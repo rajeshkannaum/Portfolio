@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------
+   Design tokens (from the brief)
+   --------------------------------------------------------------- */
+@theme {
+  --color-ink: #080808;
+  --color-panel: #111111;
+  --color-panel-2: #171717;
+  --color-ember: #ff6a00;
+  --color-amber: #ff9d42;
+  --color-paper: #ffffff;
+  --color-mute: #a0a0a0;
+  --color-line: rgba(255, 255, 255, 0.12);
+  --color-line-soft: rgba(255, 255, 255, 0.07);
+
+  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+
+  --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-ember);
+    color: #000;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------
+   Utilities
+   --------------------------------------------------------------- */
+@utility shell {
+  width: min(100% - 2.5rem, 84rem);
+  margin-inline: auto;
+}
+
+@utility display-condensed {
+  font-family: var(--font-display);
+  font-stretch: 68%;
+  font-variation-settings: "wdth" 68;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28);
+}
+
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-amber);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Film grain overlay */
+.grain {
+  position: fixed;
+  inset: -100%;
+  z-index: 70;
+  width: 300%;
+  height: 300%;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(6) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-6%, 4%); }
+  40% { transform: translate(4%, -7%); }
+  60% { transform: translate(-9%, -3%); }
+  80% { transform: translate(7%, 6%); }
+  100% { transform: translate(-3%, 9%); }
+}
+
+/* ---------------------------------------------------------------
+   Intro gating: content waits for the preloader, with fallbacks
+   --------------------------------------------------------------- */
+.js [data-hero] {
+  visibility: hidden;
+}
+
+.fx-fallback [data-hero],
+.intro-skip.reduced [data-hero] {
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.intro-skip .preloader,
+.fx-fallback .preloader {
+  display: none;
+}
+
+.fx-fallback header,
+.fx-fallback .route-transition {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Portrait rim light: the cut-out's own silhouette, tinted and blurred */
+.rim-light {
+  background: linear-gradient(210deg, #ffb066 0%, rgba(255, 106, 0, 0.85) 30%, rgba(255, 106, 0, 0) 70%);
+  -webkit-mask-image: var(--portrait);
+  mask-image: var(--portrait);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  filter: blur(18px);
+  mix-blend-mode: screen;
+}
+
+/* Slow light pulse used by the hero halo */
+@keyframes halo-breathe {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+@keyframes marquee-x {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes dash-flow {
+  to { stroke-dashoffset: -1200; }
+}
+
+@keyframes scroll-cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+
+/* Hero name: warm light on the top of the letters, fading into the floor */
+.hero-name-letter {
+  background: linear-gradient(180deg, rgba(255, 157, 66, 0.16) 0%, rgba(255, 106, 0, 0.05) 45%, rgba(255, 106, 0, 0) 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 157, 66, 0.2);
+}
+
+/* In the hero, keep the name clear of the copy: it fades in toward the portrait */
+@media (min-width: 1024px) {
+  .hero-name {
+    -webkit-mask-image: linear-gradient(90deg, transparent 18%, #000 62%);
+    mask-image: linear-gradient(90deg, transparent 18%, #000 62%);
+  }
+}
+
+/* Footer signature: an outline and a warm fill that sweeps in */
+.footer-sig-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16);
+}
+
+.footer-sig-fill {
+  background: linear-gradient(180deg, #ffc48a 0%, #ff9d42 28%, #ff6a00 62%, rgba(255, 106, 0, 0.15) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Project visuals: faint blueprint grid and the dot travelling along each "how it works" link */
+.viz-grid {
+  background-color: #0c0c0c;
+  background-image:
+    radial-gradient(70% 60% at 80% 0%, rgba(255, 106, 0, 0.14), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: auto, 24px 24px, 24px 24px;
+}
+
+.flow-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 999px;
+  background: var(--color-amber);
+  box-shadow: 0 0 8px var(--color-ember);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-dot {
+    animation: flow-dot 1.8s var(--ease-cine) infinite;
+  }
+}
+
+@keyframes flow-dot {
+  0% { left: 0; opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { left: calc(100% - 5px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .grain {
+    display: none;
+  }
+}
